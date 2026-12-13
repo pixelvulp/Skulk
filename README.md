@@ -110,6 +110,31 @@ gives up and `skulk supervise log <name>` is where the reason is. The
 daemon re-reads its state file every tick, so `start` and `stop` from any
 terminal are honored while it watches.
 
+## Packages
+
+Vixen the language needs no packages — Vulpix is for everything beyond the
+core: third-party `.vix` libraries and compiled tools, fetched with the
+`git` already on your machine. In a project directory:
+
+```sh
+skulk vulpix init                      # writes vulpix.json
+skulk vulpix add pixelvulp/fox-args    # fetch a package, pin the commit
+skulk install                          # fetch everything the manifest asks for
+skulk vulpix list                      # packages, pins, what is installed
+```
+
+- **A package is a git repo.** `owner/repo` is GitHub shorthand;
+  `owner/repo@v1.2` pins a tag or branch, a full URL or a local folder works
+  too (`skulk vulpix add ../fox-args` while developing one).
+- **Name it for import:** `skulk vulpix add github.com/someone/fox-strings.git
+  as strings` — packages land in `vulpix_modules/` inside your project.
+- **Reproducible builds:** `skulk vulpix lock` pins every package to an exact
+  commit in `vulpix.lock` — commit it, and `install` on a fresh clone fetches
+  exactly what was last tested. `skulk vulpix update` moves pins forward.
+- **Compiling with a cache:** `skulk vulpix build main.vix` wraps the
+  compiler and caches binaries by content hash in `vulpix_cache/`; `skulk
+  build main.vix out` is the same compiler without vulpix's cache.
+
 ## Adding a tool
 
 The registry is data, in `skulk.vix` — one line per command:
