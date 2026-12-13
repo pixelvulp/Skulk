@@ -56,7 +56,11 @@ Tool files are resolved in order:
    layout `install.sh` creates.
 
 Everything hands off with `exec`, not `run`: signals, stdio and exit codes
-belong to the tool you called, not to a wrapper waiting on it.
+belong to the tool you called, not to a wrapper waiting on it. Vixen's
+`exec` goes through `/bin/sh -c`, and every path and argument skulk puts on
+the command line is single-quoted (`sh_quote`), so spaces and shell
+metacharacters in paths are safe. The args after the subcommand are the
+user's own — a shell would treat them the same way.
 
 ## Adding a tool
 
@@ -70,6 +74,12 @@ fetch: {file: "foxfetch.vix", fix: [], help: "a system report, the pretty way",
 `file` is the tool's `.vix` file, `fix` are arguments fixed ahead of the
 user's (e.g. `install` runs `vulpix.vix install`), and `help`/`repo` feed
 `--help` and `list`. Add the line, and the command exists.
+
+## Importing the registry
+
+`import "skulk.vix"` gives another script the `TOOLS` registry as data — but
+the dispatcher also runs on import. Set `SKULK_LIB=1` to suppress that when
+you want the registry without the dispatch.
 
 ## The ecosystem
 
