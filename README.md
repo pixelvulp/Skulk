@@ -1,10 +1,12 @@
 # Skulk
 
 ```
-  /\_/\
- ( o.o )
-  >   <
+  /\_/\     /\_/\     /\_/\
+ ( o.o )   ( -.- )   ( >.< )
+  > ^ <     > ^ <     > ^ <
 ```
+
+A skulk is a group of foxes — this one runs your toolchain.
 
 **Skulk is the front door to the Vixen toolchain.** One command, one
 namespace: Vixen, Excubitor, foxfetch, Vulpix and the `vix*` tools are the
