@@ -117,6 +117,11 @@ fn tool_path(file) {
 # ---------- built-in commands ----------
 
 fn usage(with_repos) {
+    print("  /\\_/\\     /\\_/\\     /\\_/\\")
+    print(" ( o.o )   ( -.- )   ( >.< )")
+    print("  > ^ <     > ^ <     > ^ <")
+    print(" /     \\~~~/     \\~~~/     \\~~~")
+    print("")
     print("Skulk — one command for the Vixen toolchain (v" + SKULK_VERSION + ")")
     print("")
     print("usage: skulk <command> [args...]")
@@ -127,7 +132,9 @@ fn usage(with_repos) {
     }
     for name in ORDER {
         let t = TOOLS[name]
-        print("  " + pad(name, width + 2) + t.help)
+        let where = ""
+        if t.file != "" { where = "  (" + t.file + ")" }
+        print("  " + pad(name, width + 2) + t.help + where)
         if with_repos {
             print("  " + pad("", width + 2) + t.repo)
         }
@@ -174,28 +181,49 @@ fn cmd_version() {
 
 # exec, not run: skulk hands the process over — signals, stdio and exit
 # codes belong to the tool, not to a wrapper waiting on it.
-fn dispatch(name, rest) {
-    if not has(TOOLS, name) {
-        eprint("skulk: no such command: '" + name + "'")
-        eprint("  run `skulk --help` for the map")
-        exit(1)
+fn build_cmd(cmd, file, fix, rest) {
+    let p = tool_path(file)
+    if p == "" {
+        fail("cannot find " + file + " — run install.sh, or point SKULK_HOME at your checkouts")
     }
-    let t = TOOLS[name]
-    let cmd = "vixen"
-    if t.file != "" {
-        let p = tool_path(t.file)
-        if p == "" {
-            fail("cannot find " + t.file + " for '" + name + "' — run install.sh, or point SKULK_HOME at your checkouts")
-        }
-        cmd += " " + sh_quote(p)
-    }
-    for f in t.fix {
+    cmd += " " + sh_quote(p)
+    for f in fix {
         cmd += " " + sh_quote(f)
     }
     for a in rest {
         cmd += " " + sh_quote(a)
     }
-    exit(exec(cmd))
+    return cmd
+}
+
+fn dispatch(name, rest) {
+    if has(TOOLS, name) {
+        let t = TOOLS[name]
+        let cmd = "vixen"
+        if t.file != "" {
+            cmd = build_cmd(cmd, t.file, t.fix, rest)
+        } else {
+            for f in t.fix {
+                cmd += " " + sh_quote(f)
+            }
+            for a in rest {
+                cmd += " " + sh_quote(a)
+            }
+        }
+        exit(exec(cmd))
+    }
+
+    # Not a registry command — accept a tool file by name, with or without
+    # the .vix: `skulk excubitor.vix init` and `skulk excubitor init` both
+    # reach excubitor.vix. Full passthrough, no fix args.
+    let f = name
+    if not f.ends(".vix") { f += ".vix" }
+    if tool_path(f) != "" {
+        exit(exec(build_cmd("vixen", f, [], rest)))
+    }
+    eprint("skulk: no such command: '" + name + "'")
+    eprint("  run `skulk --help` for the map")
+    exit(1)
 }
 
 fn main_skulk(argv) {
