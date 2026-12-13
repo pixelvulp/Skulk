@@ -120,6 +120,7 @@ fn usage(with_repos) {
     print("  /\\_/\\     /\\_/\\     /\\_/\\")
     print(" ( o.o )   ( -.- )   ( >.< )")
     print("  > ^ <     > ^ <     > ^ <")
+    print(" /     \\~~~/     \\~~~/     \\~~~")
     print("")
     print("Skulk — one command for the Vixen toolchain (v" + SKULK_VERSION + ")")
     print("")
