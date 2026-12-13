@@ -47,6 +47,14 @@ skulk supervise start         manage services             (Excubitor)
 version and which tools are installed — the "is my ecosystem consistent?"
 check.
 
+The tool files work as aliases too — with or without the `.vix`, full
+passthrough:
+
+```sh
+skulk excubitor.vix init      # → vixen excubitor.vix init
+skulk vulpix search foo       # any vulpix subcommand, not just install
+```
+
 ## How it finds things
 
 Tool files are resolved in order:
