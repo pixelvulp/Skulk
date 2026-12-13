@@ -8,7 +8,7 @@
 #
 #     skulk run script.vix          # → vixen script.vix
 #     skulk exec 'print(1 + 2)'     # → vixen -e 'print(1 + 2)'
-#     skulk fetch                   # → foxfetch.vix
+#     skulk foxfetch                   # → foxfetch.vix
 #     skulk --help                  # the map, generated from the registry
 #
 # Tool files are looked up next to skulk.vix first, then in $SKULK_HOME
@@ -49,7 +49,7 @@ let TOOLS = {
 # Display order for help and list — maps have no order of their own.
 let ORDER = ["run", "exec", "test", "fmt", "build", "new", "install",
     "watch", "tasks", "bench", "diff", "doc", "index", "tmpl", "toml",
-    "publish", "log", "check", "supervise", "fetch"]
+    "publish", "log", "check", "supervise", "foxfetch"]
 
 # Where the tool files were last found — search_dirs() computes once per run.
 let DIRS_CACHE = nil
