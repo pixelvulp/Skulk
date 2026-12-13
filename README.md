@@ -4,6 +4,7 @@
   /\_/\     /\_/\     /\_/\
  ( o.o )   ( -.- )   ( >.< )
   > ^ <     > ^ <     > ^ <
+ /     \~~~/     \~~~/     \~~~
 ```
 
 A skulk is a group of foxes — this one runs your toolchain.
