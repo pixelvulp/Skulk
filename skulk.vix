@@ -1,0 +1,216 @@
+#!/usr/bin/env vixen
+# skulk.vix — Skulk: one command for the whole Vixen toolchain.
+#
+# Vixen, Excubitor, foxfetch, Vulpix and the vix* tools are the ecosystem;
+# Skulk is the front door. It is a multicall dispatcher — the busybox/git
+# model: parse the subcommand, look it up in the registry below, resolve the
+# tool file, and exec it. Skulk dispatches; it never reimplements.
+#
+#     skulk run script.vix          # → vixen script.vix
+#     skulk exec 'print(1 + 2)'     # → vixen -e 'print(1 + 2)'
+#     skulk fetch                   # → foxfetch.vix
+#     skulk --help                  # the map, generated from the registry
+#
+# Tool files are looked up next to skulk.vix first, then in $SKULK_HOME
+# (default ~/.skulk) and its per-repo subfolders — the layout install.sh
+# creates. `skulk help`, `skulk list` and `skulk version` are built in.
+
+let SKULK_VERSION = "0.1.0"
+
+# The registry: every subcommand, as data. Adding a tool is one line here;
+# `--help`, `list` and `version` are all generated from this table.
+#   file — the .vix file to run ("" means the vixen interpreter itself)
+#   fix  — arguments fixed ahead of the user's
+#   help — one-line description
+#   repo — where the tool lives
+let TOOLS = {
+    run:       {file: "",            fix: [],           help: "run a Vixen script (no script: the vixen shell)",   repo: "https://github.com/pixelvulp/Vixen"},
+    exec:      {file: "",            fix: ["-e"],       help: "evaluate a one-liner",                             repo: "https://github.com/pixelvulp/Vixen"},
+    test:      {file: "vixtest.vix", fix: [],           help: "run a test suite",                                 repo: "https://github.com/pixelvulp/Vixen"},
+    fmt:       {file: "vixfmt.vix",  fix: [],           help: "format Vixen source",                              repo: "https://github.com/pixelvulp/Vixen"},
+    build:     {file: "compile.vix", fix: [],           help: "compile a script to a native binary",              repo: "https://github.com/pixelvulp/Vixen"},
+    new:       {file: "vixinit.vix", fix: [],           help: "scaffold a new Vixen project",                     repo: "https://github.com/pixelvulp/Vixen"},
+    install:   {file: "vulpix.vix",  fix: ["install"],  help: "install the packages vulpix.json asks for",        repo: "https://github.com/pixelvulp/Vixen"},
+    watch:     {file: "vixwatch.vix", fix: [],          help: "re-run a command when its sources change",         repo: "https://github.com/pixelvulp/Vixen"},
+    tasks:     {file: "vixrun.vix",  fix: [],           help: "run tasks from a vix.tasks file",                  repo: "https://github.com/pixelvulp/Vixen"},
+    bench:     {file: "vixbench.vix", fix: [],          help: "time a command N times",                           repo: "https://github.com/pixelvulp/Vixen"},
+    diff:      {file: "vixdiff.vix", fix: [],           help: "structural diff of two JSON files",                repo: "https://github.com/pixelvulp/Vixen"},
+    doc:       {file: "vixdoc.vix",  fix: [],           help: "Markdown API reference from Vixen source",         repo: "https://github.com/pixelvulp/Vixen"},
+    index:     {file: "vixindex.vix", fix: [],          help: "generate a package index",                         repo: "https://github.com/pixelvulp/Vixen"},
+    tmpl:      {file: "vixtmpl.vix", fix: [],           help: "fill template placeholders from a map",            repo: "https://github.com/pixelvulp/Vixen"},
+    toml:      {file: "vixtoml.vix", fix: [],           help: "convert JSON to TOML",                             repo: "https://github.com/pixelvulp/Vixen"},
+    publish:   {file: "vixpublish.vix", fix: [],        help: "check what a project would ship",                  repo: "https://github.com/pixelvulp/Vixen"},
+    log:       {file: "logfox.vix",  fix: [],           help: "tail, filter and colorize a log file",             repo: "https://github.com/pixelvulp/Vixen"},
+    check:     {file: "preflight.vix", fix: [],         help: "check what a script needs before running it",      repo: "https://github.com/pixelvulp/Vixen"},
+    supervise: {file: "excubitor.vix", fix: [],         help: "manage long-running services",                     repo: "https://github.com/pixelvulp/Excubitor"},
+    fetch:     {file: "foxfetch.vix", fix: [],          help: "a system report, the pretty way",                  repo: "https://github.com/pixelvulp/foxfetch"},
+}
+
+# Display order for help and list — maps have no order of their own.
+let ORDER = ["run", "exec", "test", "fmt", "build", "new", "install",
+    "watch", "tasks", "bench", "diff", "doc", "index", "tmpl", "toml",
+    "publish", "log", "check", "supervise", "fetch"]
+
+# ---------- small helpers ----------
+
+fn fail(msg) {
+    eprint("skulk: " + msg)
+    exit(1)
+}
+
+fn pad(s, n) {
+    let out = s
+    while len(out) < n { out += " " }
+    return out
+}
+
+fn sh_quote(s) {
+    return "'" + replace(s, "'", "'\\''") + "'"
+}
+
+fn dirname(path) {
+    let i = len(path) - 1
+    while i >= 0 {
+        if path[i] == "/" { return slice(path, 0, i) }
+        i -= 1
+    }
+    return ""
+}
+
+fn join_path(dir, file) {
+    if dir == "" { return file }
+    return dir + "/" + file
+}
+
+# ---------- tool resolution ----------
+
+# Where skulk looks for tool files: next to skulk.vix, then $SKULK_HOME
+# (default ~/.skulk) and its per-repo subfolders — the install.sh layout.
+fn search_dirs() {
+    let dirs = [dirname(program)]
+    let home = env("SKULK_HOME", "")
+    if home == "" { home = env("HOME", "") + "/.skulk" }
+    if home != "" and is_dir(home) {
+        push(dirs, home)
+        for name in ls(home) {
+            let sub = join_path(home, name)
+            if is_dir(sub) { push(dirs, sub) }
+        }
+    }
+    return dirs
+}
+
+fn tool_path(file) {
+    if file == "" { return "" }
+    for d in search_dirs() {
+        let p = join_path(d, file)
+        if is_file(p) { return p }
+    }
+    return ""
+}
+
+# ---------- built-in commands ----------
+
+fn usage(with_repos) {
+    print("Skulk — one command for the Vixen toolchain (v" + SKULK_VERSION + ")")
+    print("")
+    print("usage: skulk <command> [args...]")
+    print("")
+    let width = 0
+    for name in ORDER {
+        if len(name) > width { width = len(name) }
+    }
+    for name in ORDER {
+        let t = TOOLS[name]
+        print("  " + pad(name, width + 2) + t.help)
+        if with_repos {
+            print("  " + pad("", width + 2) + t.repo)
+        }
+    }
+    print("")
+    print("  " + pad("help", width + 2) + "show this help (list: add --list for repos)")
+    print("  " + pad("version", width + 2) + "skulk, vixen, and which tools are installed")
+    print("")
+    print("  Docs:  https://github.com/pixelvulp/Skulk")
+    print("  Lang:  https://github.com/pixelvulp/Vixen")
+}
+
+fn cmd_version() {
+    print("skulk " + SKULK_VERSION)
+    let r = run("vixen --version")
+    if r.ok {
+        print(trim(r.out))
+    } else {
+        print("vixen  not found on PATH (build it: make, in the Vixen repo)")
+    }
+    print("")
+    print("tools:")
+    let width = 0
+    for name in ORDER {
+        if len(name) > width { width = len(name) }
+    }
+    for name in ORDER {
+        let t = TOOLS[name]
+        if t.file == "" { continue }
+        let p = tool_path(t.file)
+        if p == "" {
+            print("  " + pad(name, width + 2) + "missing   (run install.sh, or set SKULK_HOME)")
+        } else {
+            print("  " + pad(name, width + 2) + "found     " + p)
+        }
+    }
+}
+
+# ---------- dispatch ----------
+
+# exec, not run: skulk hands the process over — signals, stdio and exit
+# codes belong to the tool, not to a wrapper waiting on it.
+fn dispatch(name, rest) {
+    if not has(TOOLS, name) {
+        eprint("skulk: no such command: '" + name + "'")
+        eprint("  run `skulk --help` for the map")
+        exit(1)
+    }
+    let t = TOOLS[name]
+    let cmd = "vixen"
+    if t.file != "" {
+        let p = tool_path(t.file)
+        if p == "" {
+            fail("cannot find " + t.file + " for '" + name + "' — run install.sh, or point SKULK_HOME at your checkouts")
+        }
+        cmd += " " + sh_quote(p)
+    }
+    for f in t.fix {
+        cmd += " " + sh_quote(f)
+    }
+    for a in rest {
+        cmd += " " + sh_quote(a)
+    }
+    exit(exec(cmd))
+}
+
+fn main_skulk(argv) {
+    if len(argv) == 0 {
+        usage(false)
+        exit(0)
+    }
+    let cmd = argv[0]
+    let rest = slice(argv, 1, len(argv))
+    if cmd == "help" or cmd == "--help" or cmd == "-h" {
+        usage(false)
+        exit(0)
+    }
+    if cmd == "list" or cmd == "--list" {
+        usage(true)
+        exit(0)
+    }
+    if cmd == "version" or cmd == "--version" or cmd == "-V" {
+        cmd_version()
+        exit(0)
+    }
+    dispatch(cmd, rest)
+}
+
+if program.ends("skulk.vix") or program.ends("/skulk") or program == "skulk" {
+    main_skulk(args)
+}
