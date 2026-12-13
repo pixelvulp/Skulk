@@ -13,31 +13,27 @@ BIN_DIR="$HOME/.local/bin"
 
 mkdir -p "$SKULK_HOME" "$BIN_DIR"
 
-# skulk itself: use this checkout if install.sh lives next to skulk.vix,
-# otherwise clone it like the rest.
-if [ -f "$(dirname "$0")/skulk.vix" ]; then
-    SKULK_DIR="$(cd "$(dirname "$0")" && pwd)"
-    ln -sfn "$SKULK_DIR" "$SKULK_HOME/Skulk"
-    echo "skulk: using this checkout as $SKULK_HOME/Skulk"
-else
-    SKULK_DIR="$SKULK_HOME/Skulk"
-    clone Skulk
-fi
-
 clone() {
     name="$1"
     dir="$SKULK_HOME/$name"
     if [ -d "$dir" ]; then
         echo "skulk: $dir already here"
-    elif command -v gh >/dev/null 2>&1; then
-        echo "skulk: cloning $name via gh into $dir"
-        gh repo clone "pixelvulp/$name" "$dir" -- --depth 1
+    elif command -v gh >/dev/null 2>&1 && gh repo clone "pixelvulp/$name" "$dir" -- --depth 1; then
+        : gh clone worked
     else
         echo "skulk: cloning $GITHUB/$name into $dir"
         git clone --depth 1 "$GITHUB/$name" "$dir"
     fi
 }
 
+# skulk itself: use this checkout if install.sh lives next to skulk.vix,
+# otherwise clone it like the rest.
+if [ -f "$(dirname "$0")/skulk.vix" ]; then
+    SKULK_DIR="$(cd "$(dirname "$0")" && pwd)"
+else
+    SKULK_DIR="$SKULK_HOME/Skulk"
+    clone Skulk
+fi
 if [ "$SKULK_DIR" != "$SKULK_HOME/Skulk" ]; then
     ln -sfn "$SKULK_DIR" "$SKULK_HOME/Skulk"
 fi

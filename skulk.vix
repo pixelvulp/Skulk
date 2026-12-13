@@ -51,6 +51,9 @@ let ORDER = ["run", "exec", "test", "fmt", "build", "new", "install",
     "watch", "tasks", "bench", "diff", "doc", "index", "tmpl", "toml",
     "publish", "log", "check", "supervise", "fetch"]
 
+# Where the tool files were last found — search_dirs() computes once per run.
+let DIRS_CACHE = nil
+
 # ---------- small helpers ----------
 
 fn fail(msg) {
@@ -87,6 +90,7 @@ fn join_path(dir, file) {
 # Where skulk looks for tool files: next to skulk.vix, then $SKULK_HOME
 # (default ~/.skulk) and its per-repo subfolders — the install.sh layout.
 fn search_dirs() {
+    if DIRS_CACHE != nil { return DIRS_CACHE }
     let dirs = [dirname(program)]
     let home = env("SKULK_HOME", "")
     if home == "" { home = env("HOME", "") + "/.skulk" }
@@ -97,6 +101,7 @@ fn search_dirs() {
             if is_dir(sub) { push(dirs, sub) }
         }
     }
+    DIRS_CACHE = dirs
     return dirs
 }
 
@@ -128,7 +133,8 @@ fn usage(with_repos) {
         }
     }
     print("")
-    print("  " + pad("help", width + 2) + "show this help (list: add --list for repos)")
+    print("  " + pad("help", width + 2) + "show this help")
+    print("  " + pad("list", width + 2) + "the map again, with each tool's repo")
     print("  " + pad("version", width + 2) + "skulk, vixen, and which tools are installed")
     print("")
     print("  Docs:  https://github.com/pixelvulp/Skulk")
@@ -151,7 +157,10 @@ fn cmd_version() {
     }
     for name in ORDER {
         let t = TOOLS[name]
-        if t.file == "" { continue }
+        if t.file == "" {
+            print("  " + pad(name, width + 2) + "built-in  (the vixen interpreter)")
+            continue
+        }
         let p = tool_path(t.file)
         if p == "" {
             print("  " + pad(name, width + 2) + "missing   (run install.sh, or set SKULK_HOME)")
@@ -211,6 +220,9 @@ fn main_skulk(argv) {
     dispatch(cmd, rest)
 }
 
-if program.ends("skulk.vix") or program.ends("/skulk") or program == "skulk" {
+# Run unconditionally: skulk is a dispatcher, it is exec'd, never imported.
+# If some script does import this file, it gets the registry as data — and
+# the dispatcher runs, so import with SKULK_LIB=1 to suppress that.
+if env("SKULK_LIB", "") == "" {
     main_skulk(args)
 }
