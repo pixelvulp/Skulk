@@ -1,10 +1,13 @@
 # Skulk
 
 ```
-  /\_/\
- ( o.o )
-  >   <
+  /\_/\     /\_/\     /\_/\
+ ( o.o )   ( -.- )   ( >.< )
+  > ^ <     > ^ <     > ^ <
+ /     \~~~/     \~~~/     \~~~
 ```
+
+A skulk is a group of foxes — this one runs your toolchain.
 
 **Skulk is the front door to the Vixen toolchain.** One command, one
 namespace: Vixen, Excubitor, foxfetch, Vulpix and the `vix*` tools are the
@@ -20,8 +23,7 @@ never reimplements.
 ```sh
 git clone https://github.com/pixelvulp/Skulk
 cd Skulk
-chmod +x install.sh
-./install.sh clones the repos into ~/.skulk, links skulk into ~/.local/bin
+./install.sh        # clones the repos into ~/.skulk, links skulk into ~/.local/bin
 ```
 
 `install.sh` builds the `vixen` binary too if it is not already on your PATH
@@ -48,6 +50,14 @@ skulk supervise start         manage services             (Excubitor)
 version and which tools are installed — the "is my ecosystem consistent?"
 check.
 
+The tool files work as aliases too — with or without the `.vix`, full
+passthrough:
+
+```sh
+skulk excubitor.vix init      # → vixen excubitor.vix init
+skulk vulpix search foo       # any vulpix subcommand, not just install
+```
+
 ## How it finds things
 
 Tool files are resolved in order:
@@ -62,6 +72,43 @@ belong to the tool you called, not to a wrapper waiting on it. Vixen's
 the command line is single-quoted (`sh_quote`), so spaces and shell
 metacharacters in paths are safe. The args after the subcommand are the
 user's own — a shell would treat them the same way.
+
+## Supervising services
+
+A service is one entry in `excubitor.conf.vix` — plain Vixen, evaluated on
+load, so you can compute values instead of writing literals:
+
+```vix
+let services = {
+    web: {
+        cmd: "python3 -m http.server 8080",   # must stay in the foreground
+        cwd: "/srv/www",          # optional
+        env: {PORT: "8081"},      # optional
+        autostart: true,          # optional (default true)
+        restarts: 5,              # optional: crashes in a row before it gives up
+    },
+}
+```
+
+Then:
+
+```sh
+skulk supervise start            # start every autostart service (or name them)
+skulk supervise daemon           # background the watch loop — crashes restart
+skulk supervise status           # what is up, since when, how often it crashed
+skulk supervise log web 50       # tail a service's stdout/stderr
+skulk supervise stop web         # SIGTERM to the whole group, then SIGKILL
+skulk supervise halt             # every service and the daemon, down
+```
+
+Reading `status`: `daemon: not running` means your services are up but
+**nobody is watching** — a crash now stays a crash until you run
+`skulk supervise daemon` (or the foreground `skulk supervise`). A service
+that is `stopped` with `RESTARTS 0` was never started or was stopped, not
+crash-looped; if `RESTARTS` climbs to your `restarts` limit, the service
+gives up and `skulk supervise log <name>` is where the reason is. The
+daemon re-reads its state file every tick, so `start` and `stop` from any
+terminal are honored while it watches.
 
 ## Adding a tool
 
