@@ -117,6 +117,10 @@ fn tool_path(file) {
 # ---------- built-in commands ----------
 
 fn usage(with_repos) {
+    print("  /\\_/\\     /\\_/\\     /\\_/\\")
+    print(" ( o.o )   ( -.- )   ( >.< )")
+    print("  > ^ <     > ^ <     > ^ <")
+    print("")
     print("Skulk — one command for the Vixen toolchain (v" + SKULK_VERSION + ")")
     print("")
     print("usage: skulk <command> [args...]")
