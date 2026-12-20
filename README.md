@@ -1,10 +1,13 @@
 # Skulk
 
 ```
-  /\_/\
- ( o.o )
-  >   <
+  /\_/\     /\_/\     /\_/\
+ ( o.o )   ( -.- )   ( >.< )
+  > ^ <     > ^ <     > ^ <
+ /     \~~~/     \~~~/     \~~~
 ```
+
+A skulk is a group of foxes — this one runs your toolchain.
 
 **Skulk is the front door to the Vixen toolchain.** One command, one
 namespace: Vixen, Excubitor, foxfetch, Vulpix and the `vix*` tools are the
@@ -37,6 +40,7 @@ skulk test [args]             run a test suite            (vixtest)
 skulk fmt [args]              format Vixen source         (vixfmt)
 skulk build src.vix out       compile to a native binary  (compile.vix)
 skulk new                     scaffold a Vixen project    (vixinit)
+skulk vulpix add owner/repo      fetch, pin, build packages  (vulpix.vix)
 skulk install                 install packages            (vulpix install)
 skulk watch cmd               re-run when sources change  (vixwatch)
 skulk fetch                   a system report             (foxfetch)
@@ -46,6 +50,14 @@ skulk supervise start         manage services             (Excubitor)
 `skulk list` adds each tool's repo; `skulk version` prints the interpreter
 version and which tools are installed — the "is my ecosystem consistent?"
 check.
+
+The tool files work as aliases too — with or without the `.vix`, full
+passthrough:
+
+```sh
+skulk excubitor.vix init      # → vixen excubitor.vix init
+skulk vulpix update lib          # any vulpix subcommand, not just install
+```
 
 ## How it finds things
 
@@ -61,6 +73,67 @@ belong to the tool you called, not to a wrapper waiting on it. Vixen's
 the command line is single-quoted (`sh_quote`), so spaces and shell
 metacharacters in paths are safe. The args after the subcommand are the
 user's own — a shell would treat them the same way.
+
+## Supervising services
+
+A service is one entry in `excubitor.conf.vix` — plain Vixen, evaluated on
+load, so you can compute values instead of writing literals:
+
+```vix
+let services = {
+    web: {
+        cmd: "python3 -m http.server 8080",   # must stay in the foreground
+        cwd: "/srv/www",          # optional
+        env: {PORT: "8081"},      # optional
+        autostart: true,          # optional (default true)
+        restarts: 5,              # optional: crashes in a row before it gives up
+    },
+}
+```
+
+Then:
+
+```sh
+skulk supervise start            # start every autostart service (or name them)
+skulk supervise daemon           # background the watch loop — crashes restart
+skulk supervise status           # what is up, since when, how often it crashed
+skulk supervise log web 50       # tail a service's stdout/stderr
+skulk supervise stop web         # SIGTERM to the whole group, then SIGKILL
+skulk supervise halt             # every service and the daemon, down
+```
+
+Reading `status`: `daemon: not running` means your services are up but
+**nobody is watching** — a crash now stays a crash until you run
+`skulk supervise daemon` (or the foreground `skulk supervise`). A service
+that is `stopped` with `RESTARTS 0` was never started or was stopped, not
+crash-looped; if `RESTARTS` climbs to your `restarts` limit, the service
+gives up and `skulk supervise log <name>` is where the reason is. The
+daemon re-reads its state file every tick, so `start` and `stop` from any
+terminal are honored while it watches.
+
+## Packages
+
+Vixen the language needs no packages — Vulpix is for everything beyond the
+core: third-party `.vix` libraries and compiled tools, fetched with the
+`git` already on your machine. In a project directory:
+
+```sh
+skulk vulpix init                         # writes vulpix.json
+skulk vulpix add pixelvulp/fox-args       # fetch a package, pin the commit
+skulk install                          # fetch everything the manifest asks for
+skulk vulpix list                         # packages, pins, what is installed
+```
+
+- **A package is a git repo.** `owner/repo` is GitHub shorthand;
+  `owner/repo@v1.2` pins a tag or branch, a full URL works too.
+- **Name it for import:** `skulk vulpix add github.com/someone/fox-strings.git
+  as strings` — packages land in `vulpix_modules/` inside your project.
+- **Reproducible builds:** `skulk vulpix lock` pins every package to an exact
+  commit in `vulpix.lock` — commit it, and `install` on a fresh clone fetches
+  exactly what was last tested. `skulk vulpix update` moves pins forward.
+- **Compiling with a cache:** `skulk vulpix build main.vix` wraps the
+  compiler and caches binaries by content hash in `vulpix_cache/`; `skulk
+  build main.vix out` is the same compiler without vulpix's cache.
 
 ## Adding a tool
 
