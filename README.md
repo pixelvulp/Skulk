@@ -40,6 +40,7 @@ skulk test [args]             run a test suite            (vixtest)
 skulk fmt [args]              format Vixen source         (vixfmt)
 skulk build src.vix out       compile to a native binary  (compile.vix)
 skulk new                     scaffold a Vixen project    (vixinit)
+skulk vulpix add owner/repo      fetch, pin, build packages  (vulpix.vix)
 skulk install                 install packages            (vulpix install)
 skulk watch cmd               re-run when sources change  (vixwatch)
 skulk fetch                   a system report             (foxfetch)
@@ -55,7 +56,7 @@ passthrough:
 
 ```sh
 skulk excubitor.vix init      # → vixen excubitor.vix init
-skulk vulpix search foo       # any vulpix subcommand, not just install
+skulk vulpix update lib          # any vulpix subcommand, not just install
 ```
 
 ## How it finds things
@@ -117,15 +118,14 @@ core: third-party `.vix` libraries and compiled tools, fetched with the
 `git` already on your machine. In a project directory:
 
 ```sh
-skulk vulpix init                      # writes vulpix.json
-skulk vulpix add pixelvulp/fox-args    # fetch a package, pin the commit
+skulk vulpix init                         # writes vulpix.json
+skulk vulpix add pixelvulp/fox-args       # fetch a package, pin the commit
 skulk install                          # fetch everything the manifest asks for
-skulk vulpix list                      # packages, pins, what is installed
+skulk vulpix list                         # packages, pins, what is installed
 ```
 
 - **A package is a git repo.** `owner/repo` is GitHub shorthand;
-  `owner/repo@v1.2` pins a tag or branch, a full URL or a local folder works
-  too (`skulk vulpix add ../fox-args` while developing one).
+  `owner/repo@v1.2` pins a tag or branch, a full URL works too.
 - **Name it for import:** `skulk vulpix add github.com/someone/fox-strings.git
   as strings` — packages land in `vulpix_modules/` inside your project.
 - **Reproducible builds:** `skulk vulpix lock` pins every package to an exact
