@@ -1,7 +1,7 @@
 #!/usr/bin/env vixen
 # skulk.vix — Skulk: one command for the whole Vixen toolchain.
 #
-# Vixen, Excubitor, foxfetch, Pkg and the vix* tools are the ecosystem;
+# Vixen, Excubitor, foxfetch, Vulpix and the vix* tools are the ecosystem;
 # Skulk is the front door. It is a multicall dispatcher — the busybox/git
 # model: parse the subcommand, look it up in the registry below, resolve the
 # tool file, and exec it. Skulk dispatches; it never reimplements.
@@ -30,8 +30,8 @@ let TOOLS = {
     fmt:       {file: "vixfmt.vix",  fix: [],           help: "format Vixen source",                              repo: "https://github.com/pixelvulp/Vixen"},
     build:     {file: "compile.vix", fix: [],           help: "compile a script to a native binary",              repo: "https://github.com/pixelvulp/Vixen"},
     new:       {file: "vixinit.vix", fix: [],           help: "scaffold a new Vixen project",                     repo: "https://github.com/pixelvulp/Vixen"},
-    pkg:       {file: "pkg.vix",     fix: [],           help: "the package manager: init, add, install, lock, list", repo: "https://github.com/pixelvulp/Vixen"},
-    install:   {file: "pkg.vix",     fix: ["install"],  help: "install the packages fox.json asks for",           repo: "https://github.com/pixelvulp/Vixen"},
+    vulpix:    {file: "vulpix.vix",  fix: [],           help: "the package manager: init, add, install, lock, list", repo: "https://github.com/pixelvulp/Vixen"},
+    install:   {file: "vulpix.vix",  fix: ["install"],  help: "install the packages vulpix.json asks for",         repo: "https://github.com/pixelvulp/Vixen"},
     watch:     {file: "vixwatch.vix", fix: [],          help: "re-run a command when its sources change",         repo: "https://github.com/pixelvulp/Vixen"},
     tasks:     {file: "vixrun.vix",  fix: [],           help: "run tasks from a vix.tasks file",                  repo: "https://github.com/pixelvulp/Vixen"},
     bench:     {file: "vixbench.vix", fix: [],          help: "time a command N times",                           repo: "https://github.com/pixelvulp/Vixen"},
@@ -48,7 +48,7 @@ let TOOLS = {
 }
 
 # Display order for help and list — maps have no order of their own.
-let ORDER = ["run", "exec", "test", "fmt", "build", "new", "pkg", "install",
+let ORDER = ["run", "exec", "test", "fmt", "build", "new", "vulpix", "install",
     "watch", "tasks", "bench", "diff", "doc", "index", "tmpl", "toml",
     "publish", "log", "check", "supervise", "foxfetch"]
 
