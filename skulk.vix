@@ -55,6 +55,9 @@ let ORDER = ["run", "exec", "test", "fmt", "build", "new", "vulpix", "install",
 # Where the tool files were last found — search_dirs() computes once per run.
 let DIRS_CACHE = nil
 
+# Where the tool files were last found — search_dirs() computes once per run.
+let DIRS_CACHE = nil
+
 # ---------- small helpers ----------
 
 fn fail(msg) {
