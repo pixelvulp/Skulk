@@ -27,7 +27,8 @@ cd Skulk
 ```
 
 `install.sh` builds the `vixen` binary too if it is not already on your PATH
-(one `cc` command — Vixen has no dependencies).
+— with `cargo` for the Rust implementation, falling back to `cc` for the C
+reference.
 
 ## The map
 
