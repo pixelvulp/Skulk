@@ -23,7 +23,7 @@ never reimplements.
 ```sh
 git clone https://github.com/pixelvulp/Skulk
 cd Skulk
-./install.sh        # clones the repos into ~/.skulk, links skulk into ~/.local/bin
+./install.sh
 ```
 
 `install.sh` builds the `vixen` binary too if it is not already on your PATH
