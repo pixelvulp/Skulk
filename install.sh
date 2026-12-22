@@ -47,14 +47,22 @@ if command -v vixen >/dev/null 2>&1; then
 elif [ -x "$SKULK_HOME/Vixen/vixen" ]; then
     ln -sf "$SKULK_HOME/Vixen/vixen" "$BIN_DIR/vixen"
     echo "skulk: linked the built vixen into $BIN_DIR"
+elif [ -x "$SKULK_HOME/Vixen/rust/target/release/vixen" ]; then
+    ln -sf "$SKULK_HOME/Vixen/rust/target/release/vixen" "$BIN_DIR/vixen"
+    echo "skulk: linked the built vixen into $BIN_DIR"
 else
-    if command -v cc >/dev/null 2>&1; then
-        echo "skulk: building vixen (one cc command, nothing else needed)"
-        make -C "$SKULK_HOME/Vixen" >/dev/null
-        ln -sf "$SKULK_HOME/Vixen/vixen" "$BIN_DIR/vixen"
+    if command -v cargo >/dev/null 2>&1; then
+        echo "skulk: building vixen (Rust)"
+        cargo build --release --manifest-path "$SKULK_HOME/Vixen/rust/Cargo.toml" >/dev/null
+        ln -sf "$SKULK_HOME/Vixen/rust/target/release/vixen" "$BIN_DIR/vixen"
+        echo "skulk: linked the built vixen into $BIN_DIR"
+    elif command -v cc >/dev/null 2>&1; then
+        echo "skulk: building vixen (C reference, one cc command)"
+        make -C "$SKULK_HOME/Vixen" vixen-c >/dev/null
+        ln -sf "$SKULK_HOME/Vixen/vixen-c" "$BIN_DIR/vixen"
         echo "skulk: linked the built vixen into $BIN_DIR"
     else
-        echo "skulk: WARNING: no vixen on PATH and no cc to build it — install a C compiler and run: make -C $SKULK_HOME/Vixen"
+        echo "skulk: WARNING: no vixen on PATH and neither cargo nor cc to build it — install Rust or a C compiler"
     fi
 fi
 
