@@ -1,0 +1,12 @@
+Vixen Ecosystem Source-Available License (No-AI Training)
+
+Copyright (c) 2026 pixelvulp
+Permission is hereby granted, free of charge, to any person or organization ("You") obtaining a copy of this software and associated documentation files (the "Software"), to use, copy, modify, merge, publish, distribute, and sublicense copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+1. Attribution: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+2. No AI / Machine Learning Training or Ingestion: You may not use, copy, scrape, index, or distribute the Software—in whole or in part, in source or compiled form—for the purpose of:
+	• Training, fine-tuning, validating, or testing any artificial intelligence, machine learning, neural network, or statistical language model;
+	• Constructing, curating, or contributing to datasets, corpora, or embeddings intended for artificial intelligence or machine learning systems; or
+	• Automated ingestion by commercial AI coding assistants or model providers without explicit prior written permission from the copyright holder.
+3. Permitted Developer Tooling: Individual developers may use local or cloud-based developer tools on the Software strictly within ephemeral, single-user editing sessions, provided that no portion of the Software is retained, logged, or used to train or improve any underlying model.
+4. Termination: Any use of the Software in violation of Section 2 automatically terminates your rights under this License.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
