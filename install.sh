@@ -40,6 +40,7 @@ fi
 clone Vixen
 clone Excubitor
 clone foxfetch
+clone vixen-packages
 
 # the interpreter: already on PATH, or build it, or say how
 if command -v vixen >/dev/null 2>&1; then
