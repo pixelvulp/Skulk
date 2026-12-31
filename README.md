@@ -46,6 +46,7 @@ skulk install                 install packages            (vulpix install)
 skulk watch cmd               re-run when sources change  (vixwatch)
 skulk fetch                   a system report             (foxfetch)
 skulk supervise start         manage services             (Excubitor)
+skulk guard who               watch logins for intruders  (custos)
 ```
 
 `skulk list` adds each tool's repo; `skulk version` prints the interpreter
