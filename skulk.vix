@@ -44,6 +44,7 @@ let TOOLS = {
     log:       {file: "logfox.vix",  fix: [],           help: "tail, filter and colorize a log file",             repo: "https://github.com/pixelvulp/Vixen"},
     check:     {file: "preflight.vix", fix: [],         help: "check what a script needs before running it",      repo: "https://github.com/pixelvulp/Vixen"},
     supervise: {file: "excubitor.vix", fix: [],         help: "manage long-running services",                     repo: "https://github.com/pixelvulp/Excubitor"},
+    guard:     {file: "custos.vix",  fix: [],           help: "watch logins; growl at or remove trespassers",     repo: "https://github.com/pixelvulp/Excubitor"},
     pkg:       {file: "vixpkg.vix",  fix: [],           help: "search and get registry packages",                 repo: "https://github.com/pixelvulp/vixen-packages"},
     foxfetch:  {file: "foxfetch.vix", fix: [],          help: "a system report, the pretty way",                  repo: "https://github.com/pixelvulp/foxfetch"},
 }
@@ -51,7 +52,7 @@ let TOOLS = {
 # Display order for help and list — maps have no order of their own.
 let ORDER = ["run", "exec", "test", "fmt", "build", "new", "vulpix", "install",
     "watch", "tasks", "bench", "diff", "doc", "index", "tmpl", "toml",
-    "publish", "log", "check", "supervise", "foxfetch", "pkg"]
+    "publish", "log", "check", "supervise", "guard", "foxfetch", "pkg"]
 
 # Where the tool files were last found — search_dirs() computes once per run.
 let DIRS_CACHE = nil
